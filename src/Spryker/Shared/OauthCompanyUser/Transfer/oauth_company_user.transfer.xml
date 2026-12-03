@@ -12,7 +12,8 @@
     <transfer name="CompanyUserIdentifier">
         <property name="customerReference" type="string"/>
         <property name="idCustomer" type="int"/>
-        <property name="idCompanyUser" type="string"/>
+        <property name="idCompanyUser" type="string" deprecated="Use uuidCompanyUser instead."/>
+        <property name="uuidCompanyUser" type="string"/>
     </transfer>
 
     <transfer name="OauthRequest">

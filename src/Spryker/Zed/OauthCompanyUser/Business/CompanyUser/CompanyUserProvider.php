@@ -85,7 +85,8 @@ class CompanyUserProvider implements CompanyUserProviderInterface
         $companyUserIdentifierTransfer = (new CompanyUserIdentifierTransfer())
             ->setCustomerReference($companyUserTransfer->getCustomer()->getCustomerReference())
             ->setIdCustomer($companyUserTransfer->getCustomer()->getIdCustomer())
-            ->setIdCompanyUser($companyUserTransfer->getUuid());
+            ->setIdCompanyUser($companyUserTransfer->getUuid()) // keep for backward compatibility, will be removed in the next major
+            ->setUuidCompanyUser($companyUserTransfer->getUuid());
 
         $companyUserIdentifierTransfer = $this->executeExpanderPlugins($companyUserIdentifierTransfer, $companyUserTransfer);
 

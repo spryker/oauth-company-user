@@ -10,7 +10,9 @@ namespace SprykerTest\Zed\OauthCompanyUser\Business\OauthCompanyUserFacade;
 use Codeception\Test\Unit;
 use Generated\Shared\Transfer\CompanyTransfer;
 use Generated\Shared\Transfer\CompanyUserAccessTokenRequestTransfer;
+use Generated\Shared\Transfer\CompanyUserIdentifierTransfer;
 use Generated\Shared\Transfer\CompanyUserTransfer;
+use Generated\Shared\Transfer\OauthUserTransfer;
 use Spryker\Shared\Kernel\Transfer\Exception\RequiredTransferPropertyException;
 use Spryker\Zed\Oauth\Communication\Plugin\Oauth\PasswordOauthGrantTypeConfigurationProviderPlugin;
 use Spryker\Zed\Oauth\Communication\Plugin\Oauth\RefreshTokenOauthGrantTypeConfigurationProviderPlugin;
@@ -211,5 +213,38 @@ class OauthCompanyUserFacadeTest extends Unit
 
         // Assert
         $this->assertFalse($customerResponseTransfer->getIsSuccess());
+    }
+
+    public function testGetOauthCompanyUserPutsCompanyUserUuidIntoUuidCompanyUserOfUserIdentifier(): void
+    {
+        // Arrange
+        $companyUserTransfer = $this->haveActiveCompanyUser();
+        $oauthUserTransfer = (new OauthUserTransfer())
+            ->setIdCompanyUser($companyUserTransfer->getUuid())
+            ->setCustomerReference($companyUserTransfer->getCustomer()->getCustomerReference());
+
+        // Act
+        $oauthUserTransfer = $this->tester->getFacade()->getOauthCompanyUser($oauthUserTransfer);
+
+        // Assert
+        $companyUserIdentifierTransfer = (new CompanyUserIdentifierTransfer())
+            ->fromArray(json_decode($oauthUserTransfer->getUserIdentifier(), true), true);
+        $this->assertTrue($oauthUserTransfer->getIsSuccess());
+        $this->assertSame($companyUserTransfer->getUuid(), $companyUserIdentifierTransfer->getUuidCompanyUser());
+    }
+
+    protected function haveActiveCompanyUser(): CompanyUserTransfer
+    {
+        $customerTransfer = $this->tester->haveCustomer();
+        $companyTransfer = $this->tester->haveCompany([
+            CompanyTransfer::IS_ACTIVE => true,
+            CompanyTransfer::STATUS => 'approved',
+        ]);
+
+        return $this->tester->haveCompanyUser([
+            CompanyUserTransfer::FK_COMPANY => $companyTransfer->getIdCompany(),
+            CompanyUserTransfer::CUSTOMER => $customerTransfer,
+            CompanyUserTransfer::IS_ACTIVE => true,
+        ]);
     }
 }
