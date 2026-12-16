@@ -17,6 +17,9 @@ use Psr\Http\Message\ServerRequestInterface;
 use Spryker\Zed\Oauth\Business\Model\League\Grant\GrantTypeInterface;
 use Spryker\Zed\OauthCompanyUser\OauthCompanyUserConfig;
 
+/**
+ * @property \Spryker\Zed\Oauth\Business\Model\League\Repositories\UserRepositoryInterface $userRepository
+ */
 class IdCompanyUserGrantType extends AbstractGrant implements GrantTypeInterface
 {
     /**
@@ -28,11 +31,6 @@ class IdCompanyUserGrantType extends AbstractGrant implements GrantTypeInterface
      * @var string
      */
     protected const REQUEST_PARAMETER_ID_COMPANY_USER = 'id_company_user';
-
-    /**
-     * @var \Spryker\Zed\Oauth\Business\Model\League\Repositories\UserRepositoryInterface
-     */
-    protected $userRepository;
 
     public function respondToAccessTokenRequest(
         ServerRequestInterface $request,
@@ -94,10 +92,7 @@ class IdCompanyUserGrantType extends AbstractGrant implements GrantTypeInterface
         return $userEntity;
     }
 
-    /**
-     * @return string
-     */
-    public function getIdentifier()
+    public function getIdentifier(): string
     {
         return OauthCompanyUserConfig::GRANT_TYPE_ID_COMPANY_USER;
     }
